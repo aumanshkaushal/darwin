@@ -1,8 +1,4 @@
 .env.*
-src/secret/channels.json
-src/secret/config.json
-src/secret/emoji.json
-src/secret/roles.json
 dist
 node_modules
 dev.db

@@ -1,6 +1,6 @@
 import Eris from "eris";
 import { Command } from "../../types/command";
-import { guildID, imgbbApiKey, geminiAPIKey } from "../../secret/config.json";
+import { guildID } from "../../secret/config.json";
 import roles from "../../secret/roles.json";
 import fetch from "node-fetch";
 import channels from "../../secret/channels.json";
@@ -185,27 +185,33 @@ export default (bot: Eris.Client): Command =>
                       mimeType =
                         response.headers.get("Content-Type") || "image/png";
 
-                      const formData = new URLSearchParams();
-                      formData.append("key", imgbbApiKey);
-                      formData.append("image", base64Image);
-
-                      const imgbbResponse = await fetch(
-                        "https://api.imgbb.com/1/upload",
-                        {
-                          method: "POST",
-                          body: formData,
-                        },
-                      );
-                      const imgbbData = (await imgbbResponse.json()) as {
-                        success: boolean;
-                        data: { url: string };
-                      };
-
-                      if (imgbbData.success) {
-                        attachmentUrl = imgbbData.data.url;
-                      } else {
-                        console.error("ImgBB upload failed:", imgbbData);
+                      const imgbbApiKey = process.env.IMGBB_API_KEY;
+                      if (!imgbbApiKey) {
+                        console.error("IMGBB_API_KEY environment variable is not defined");
                         attachmentUrl = undefined;
+                      } else {
+                        const formData = new URLSearchParams();
+                        formData.append("key", imgbbApiKey);
+                        formData.append("image", base64Image);
+
+                        const imgbbResponse = await fetch(
+                          "https://api.imgbb.com/1/upload",
+                          {
+                            method: "POST",
+                            body: formData,
+                          },
+                        );
+                        const imgbbData = (await imgbbResponse.json()) as {
+                          success: boolean;
+                          data: { url: string };
+                        };
+
+                        if (imgbbData.success) {
+                          attachmentUrl = imgbbData.data.url;
+                        } else {
+                          console.error("ImgBB upload failed:", imgbbData);
+                          attachmentUrl = undefined;
+                        }
                       }
                     }
                   }
